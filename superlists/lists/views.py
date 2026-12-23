@@ -1,22 +1,43 @@
-from http.client import HTTPResponse
-from django.shortcuts import render, redirect
-from lists.models import Item, List
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from lists.forms import ExistingListItemForm, ItemForm
+from lists.models import List
+
 
 def home_page(request):
-    return render(request, "home.html")
+    return render(request, 'home.html', {'form': ItemForm()})
 
+
+@require_POST
 def new_list(request):
-    nulist = List.objects.create()
-    Item.objects.create(text=request.POST["item_text"], list=nulist)
-    return redirect(f"/lists/{nulist.id}/")
+    form = ItemForm(data=request.POST)
+    if not form.is_valid():
+        return render(request, 'home.html', {'form': form})
+    owner = request.user if request.user.is_authenticated else None
+    form.instance.list = List.objects.create(owner=owner)
+    form.save()
+    return redirect(form.instance.list)
 
 
 def view_list(request, list_id):
-    our_list = List.objects.get(id=list_id)
-    return render(request, "list.html", {"list": our_list})
+    # 남의 리스트는 존재 여부도 알리지 않도록 403 대신 404로 답한다.
+    our_list = get_object_or_404(
+        List, Q(owner=None) | Q(owner=request.user.pk), id=list_id
+    )
+    if request.method == 'POST':
+        form = ExistingListItemForm(for_list=our_list, data=request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(our_list)
+    else:
+        form = ExistingListItemForm(for_list=our_list)
+    return render(request, 'list.html', {'list': our_list, 'form': form})
 
 
-def add_item(request, list_id):
-    our_list = List.objects.get(id=list_id)
-    Item.objects.create(text=request.POST["item_text"], list=our_list)
-    return redirect(f"/lists/{our_list.id}/")
+def my_lists(request, email):
+    if request.user.pk != email:
+        raise Http404
+    return render(request, 'my_lists.html')
