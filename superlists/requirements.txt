@@ -1,4 +1,4 @@
-Django~=5.0.4
-djangorestframework~=3.15.1
-django-filter~=24.2
-selenium~=4.19
+Django~=6.1.4
+djangorestframework~=3.18.3
+django-filter~=26.2
+selenium~=4.55

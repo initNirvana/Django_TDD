@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils.crypto import salted_hmac
 
 
 class User(models.Model):
@@ -12,6 +13,10 @@ class User(models.Model):
     is_anonymous = False
     is_authenticated = True
     is_active = True
+
+    # Django 6.1부터 login()이 항상 호출한다. 비밀번호가 없으므로 이메일로 만든다
+    def get_session_auth_hash(self):
+        return salted_hmac('accounts.User', self.email, algorithm='sha256').hexdigest()
 
 
 class Token(models.Model):
