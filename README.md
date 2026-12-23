@@ -37,7 +37,26 @@ python manage.py test functional_tests     # 기능 테스트 (헤드리스 크�
 | `superlists/functional_tests` | Selenium 기능 테스트 |
 | `superlists/superlists` | 프로젝트 설정 |
 
-<!-- API -->
+## API
+
+웹과 같은 데이터를 쓰며, 로그인한 사용자의 리스트와 아이템만 다룬다.
+
+| Method | Path | 기능 |
+|--------|------|------|
+| POST | `/api/auth/token/` | 로그인 메일의 일회용 토큰(`uid`)을 API 키로 교환 (분당 5회) |
+| GET, POST | `/api/lists/` | 내 리스트 조회, 생성 |
+| GET, DELETE | `/api/lists/<id>/` | 리스트 상세, 삭제 |
+| GET, POST | `/api/items/` | 아이템 조회(`?list=`, `?search=`, `?ordering=`, `?page=`), 생성 |
+| GET, PUT, PATCH, DELETE | `/api/items/<id>/` | 아이템 상세, 수정, 삭제 |
+
+로그인 링크의 `token` 값을 링크를 열기 전에 교환한다. 한 번 쓴 토큰은 다시 쓸 수 없다.
+
+```bash
+curl -X POST localhost:8000/api/auth/token/ -d "uid=<메일의 token 값>"
+curl localhost:8000/api/lists/ -H "Authorization: Token <발급받은 키>"
+```
+
+API 키는 만료되지 않는다. 공개 서버에 배포한다면 만료와 폐기 기능이 먼저 필요하다.
 
 ## 진행 상황
 
@@ -48,6 +67,7 @@ python manage.py test functional_tests     # 기능 테스트 (헤드리스 크�
 - [x] mock을 이용한 메일 발송 테스트
 - [x] 내 리스트와 소유자 접근 제한 (outside-in)
 - [x] GitHub Actions로 단위·기능 테스트 실행
+- [x] DRF API: 토큰 인증, 소유자별 접근, 필터, 페이지네이션
 
 다루지 않은 내용: 서버 배포(Docker, Ansible), 스테이징 서버 테스트, JavaScript 단위 테스트, 리스트 공유.
 
@@ -58,9 +78,12 @@ python manage.py test functional_tests     # 기능 테스트 (헤드리스 크�
 1. 기초 편(1장 ~ 6장) 리뷰
   - [클린 코드를 위한 테스트 주도 개발 기초편](https://nirvana-article.netlify.app/post/2022-05-30/tdd-django/)
 2. 웹 개발 핵심편(7장 ~ 14장) 리뷰
-  - 진행중
+  - [클린 코드를 위한 테스트 주도 개발 핵심편](https://nirvana-article.netlify.app/post/2024-03-17/tdd-django-core/)
 3. 고급편(15장 ~ 20장) 리뷰
-  - 진행중
+  - [클린 코드를 위한 테스트 주도 개발 고급편](https://nirvana-article.netlify.app/post/2024-04-07/tdd-django-advanced/)
+4. DRF API
+  - [[DRF] Django REST Framework 3 인증과 권한](https://nirvana-article.netlify.app/post/2024-04-21/drf03/)
+  - [[DRF] Django REST Framework 4 테스트, 필터, 페이지네이션](https://nirvana-article.netlify.app/post/2024-05-12/drf04/)
 
 ---
 - 4.0 버전으로 개발하며 생긴 일

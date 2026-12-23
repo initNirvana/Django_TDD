@@ -25,7 +25,6 @@ class ExistingListItemForm(ItemForm):
         super().__init__(*args, **kwargs)
         self.instance.list = for_list
 
-    # Django 5.0의 fields 기반 UniqueConstraint는 violation_error_message를 쓰지 않고,
     # ModelForm은 폼에 없는 list 필드가 낀 제약을 검사에서 빼기 때문에 직접 확인한다.
     def clean_text(self):
         text = self.cleaned_data['text']

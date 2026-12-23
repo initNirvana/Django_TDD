@@ -2,9 +2,8 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from lists.forms import DUPLICATE_ITEM_ERROR
 from lists.models import Item, List
-
-DUPLICATE_ITEM = '이미 리스트에 있는 아이템입니다'
 
 
 class LoginTokenSerializer(serializers.Serializer):
@@ -33,12 +32,12 @@ class ItemSerializer(serializers.ModelSerializer):
         fields = ['id', 'list', 'text']
         # 모델의 default=''가 필드로 넘어와 text를 빼도 통과하므로 필수로 되돌린다
         extra_kwargs = {'text': {'required': True}}
-        # 자동 생성되는 validator는 제약 조건의 violation_error_message를 쓰지 않는다
+        # 자동 생성되는 validator는 영어 기본 메시지를 쓰므로 직접 지정한다
         validators = [
             UniqueTogetherValidator(
                 queryset=Item.objects.all(),
                 fields=['list', 'text'],
-                message=DUPLICATE_ITEM,
+                message=DUPLICATE_ITEM_ERROR,
             ),
         ]
 
@@ -49,5 +48,5 @@ class ItemSerializer(serializers.ModelSerializer):
                 return super().save(**kwargs)
         except IntegrityError:
             raise serializers.ValidationError(
-                {'non_field_errors': [DUPLICATE_ITEM]}, code='unique'
+                {'non_field_errors': [DUPLICATE_ITEM_ERROR]}, code='unique'
             )

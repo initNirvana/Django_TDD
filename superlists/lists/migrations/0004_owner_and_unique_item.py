@@ -24,6 +24,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='item',
-            constraint=models.UniqueConstraint(fields=('list', 'text'), name='unique_item_text_per_list', violation_error_message='이미 리스트에 있는 아이템입니다'),
+            constraint=models.UniqueConstraint(fields=('list', 'text'), name='unique_item_text_per_list'),
         ),
     ]
